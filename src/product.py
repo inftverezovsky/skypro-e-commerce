@@ -1,5 +1,9 @@
 """Товар интернет-магазина."""
 
+from typing import Any, TypeVar
+
+TProduct = TypeVar("TProduct", bound="Product")
+
 
 class Product:
     """Товар с названием, описанием, ценой и остатком."""
@@ -19,19 +23,18 @@ class Product:
             f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
         )
 
-    def __add__(self, other: "Product") -> float:
-        """Вернуть общую стоимость запасов двух товаров."""
+    def __add__(self, other: object) -> float:
+        """Сложить стоимость запасов товаров одного точного класса."""
+        if not isinstance(other, Product) or type(self) is not type(other):
+            raise TypeError("Можно складывать только товары одного класса")
         return self.price * self.quantity + other.price * other.quantity
 
     @classmethod
-    def new_product(cls, product_data: dict) -> "Product":
-        """Создать товар из словаря с его четырьмя основными полями."""
-        return cls(
-            product_data["name"],
-            product_data["description"],
-            product_data["price"],
-            product_data["quantity"],
-        )
+    def new_product(
+        cls: type[TProduct], product_data: dict[str, Any]
+    ) -> TProduct:
+        """Создать товар конкретного класса из словаря его параметров."""
+        return cls(**product_data)
 
     @property
     def price(self) -> float:

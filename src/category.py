@@ -13,9 +13,11 @@ class Category:
         self, name: str, description: str, products: list[Product]
     ) -> None:
         """Создать категорию с переданным списком товаров."""
+        if any(not isinstance(product, Product) for product in products):
+            raise TypeError("В категорию можно добавить только продукт")
         self.name = name
         self.description = description
-        self.__products = products
+        self.__products = list(products)
         Category.category_count += 1
         Category.product_count += len(products)
 
@@ -24,8 +26,10 @@ class Category:
         quantity = sum(product.quantity for product in self.__products)
         return f"{self.name}, количество продуктов: {quantity} шт."
 
-    def add_product(self, product: Product) -> None:
-        """Добавить товар и увеличить счетчик товарных позиций."""
+    def add_product(self, product: object) -> None:
+        """Добавить Product или его наследника, отклонить прочие объекты."""
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавить только продукт")
         self.__products.append(product)
         Category.product_count += 1
 

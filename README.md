@@ -42,18 +42,35 @@
 категории — **штуки на складе**. Для пустой категории строка показывает 0 шт.
 Отдельный класс-итератор из дополнительного задания не реализован.
 
+## Работа 16.1
+
+- `Smartphone(Product)` добавляет `efficiency`, `model`, `memory`, `color`.
+- `LawnGrass(Product)` добавляет `country`, `germination_period`, `color`.
+- Конструкторы используют `super()`, общая цена и операции не дублируются.
+- Сложение разрешено только для одного **точного класса** через `type()`.
+  Разные классы, в том числе родитель и потомок, вызывают `TypeError`.
+- `Category.add_product()` проверяет `isinstance(product, Product)`:
+  наследники принимаются, другие объекты отклоняются без изменения счетчика.
+  Начальный список также проверяется и копируется.
+- `new_product()` сохраняет конкретный тип, включая дополнительные поля
+  наследников. Исходный словарь не изменяется.
+
+В `tests/test_structure.py` отдельно проверяются буквальные критерии:
+`type()` в сложении, `isinstance()`/`issubclass()` при добавлении и прямое
+наследование специализированных продуктов только от `Product`.
+
 ## Пример
 
 ```bash
 poetry run python main.py
 ```
 
-В `tests/examples/15.1_main.py.txt` сохранен точный текст учебного примера.
+В `tests/examples/16.1_main.py.txt` сохранен точный текст учебного примера.
 Тест проверяет его SHA-256 и выполняет без изменения, предоставляя классы
-`Product` и `Category` (в исходном примере импорты отсутствуют).
+`Smartphone`, `LawnGrass` и `Category` (в оригинале импорты отсутствуют).
 В корневой `main.py` добавлены импорты и форматирование; равенство
 исполняемого AST с исходным примером проверяется тестом.
-Пример 14.2 также выполняется в регрессионном тесте.
+Примеры 14.2 и 15.1 также выполняются в регрессионных тестах.
 
 ## Установка
 
@@ -73,6 +90,7 @@ poetry run python -m pytest
 poetry run python -m pytest --cov=src --cov-branch --cov-report=term-missing --cov-report=html
 poetry run python -m flake8 src tests main.py
 poetry run python -m isort --check-only src tests main.py
+poetry run python -m mypy --strict src main.py
 ```
 
 HTML-отчет о покрытии сохраняется в `htmlcov/index.html`.

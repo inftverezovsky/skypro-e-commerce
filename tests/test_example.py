@@ -6,7 +6,9 @@ import runpy
 from pathlib import Path
 
 from src.category import Category
+from src.lawn_grass import LawnGrass
 from src.product import Product
+from src.smartphone import Smartphone
 
 EXAMPLE = Path(__file__).parent / "examples" / "15.1_main.py.txt"
 EXAMPLE_SHA256 = (
@@ -58,6 +60,30 @@ def test_main_keeps_example_behavior():
     """Форматирование и импорты не меняют исполняемый код примера."""
     main_path = Path(__file__).parents[1] / "main.py"
     main_tree = ast.parse(main_path.read_text(encoding="utf-8"))
-    example_tree = ast.parse(EXAMPLE.read_text(encoding="utf-8"))
+    current = EXAMPLE.with_name("16.1_main.py.txt")
+    example_tree = ast.parse(current.read_text(encoding="utf-8"))
 
     assert ast.dump(main_tree.body[-1]) == ast.dump(example_tree.body[0])
+
+
+def test_exact_inheritance_example(capsys):
+    """Исходный 16.1 выполняется дословно и получает ожидаемые результаты."""
+    example = EXAMPLE.with_name("16.1_main.py.txt")
+    assert hashlib.sha256(example.read_bytes()).hexdigest() == (
+        "6ccf76e0420d1bbdf64d1e80544695be3fa2b7c46dc540eb576e3f0625e0aa50"
+    )
+    namespace = runpy.run_path(
+        str(example),
+        init_globals={"Smartphone": Smartphone, "LawnGrass": LawnGrass,
+                      "Category": Category},
+        run_name="__main__",
+    )
+
+    assert namespace["smartphone_sum"] == 2580000.0
+    assert namespace["grass_sum"] == 16750.0
+    assert Category.product_count == 5
+    assert Category.category_count == 2
+    output = capsys.readouterr().out
+    assert "Возникла ошибка TypeError при попытке сложения" in output
+    assert "Возникла ошибка TypeError при добавлении не продукта" in output
+    assert "Не возникла" not in output
