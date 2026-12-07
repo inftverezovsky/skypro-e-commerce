@@ -60,7 +60,7 @@ def test_main_keeps_example_behavior():
     """Форматирование и импорты не меняют исполняемый код примера."""
     main_path = Path(__file__).parents[1] / "main.py"
     main_tree = ast.parse(main_path.read_text(encoding="utf-8"))
-    current = EXAMPLE.with_name("16.1_main.py.txt")
+    current = EXAMPLE.with_name("16.2_main.py.txt")
     example_tree = ast.parse(current.read_text(encoding="utf-8"))
 
     assert ast.dump(main_tree.body[-1]) == ast.dump(example_tree.body[0])
@@ -87,3 +87,21 @@ def test_exact_inheritance_example(capsys):
     assert "Возникла ошибка TypeError при попытке сложения" in output
     assert "Возникла ошибка TypeError при добавлении не продукта" in output
     assert "Не возникла" not in output
+
+
+def test_exact_abstract_products_example(capsys):
+    """Оригинал 16.2 выполняется без изменений и печатает создание товаров."""
+    example = EXAMPLE.with_name("16.2_main.py.txt")
+    assert hashlib.sha256(example.read_bytes()).hexdigest() == (
+        "e099f4f2ac1c7e4fd48557fb42aac1ced84117c75ee0e40b2ef2ba7ec425ec14"
+    )
+    namespace = runpy.run_path(
+        str(example), init_globals={"Product": Product, "Category": Category},
+        run_name="__main__",
+    )
+    assert namespace["product4"].quantity == 7
+    assert Category.category_count == 2
+    assert Category.product_count == 4
+    output = capsys.readouterr().out.splitlines()
+    assert len([line for line in output if line.startswith("Product(")]) == 4
+    assert output[-2:] == ["2", "4"]

@@ -4,8 +4,12 @@ import ast
 import inspect
 import textwrap
 
+from src.base_product import BaseProduct
+from src.base_product_container import BaseProductContainer
 from src.category import Category
+from src.creation_log_mixin import CreationLogMixin
 from src.lawn_grass import LawnGrass
+from src.order import Order
 from src.product import Product
 from src.smartphone import Smartphone
 
@@ -31,3 +35,16 @@ def test_specialized_products_inherit_only_from_product():
     """Специализированные продукты имеют ровно одного прямого родителя."""
     assert Smartphone.__bases__ == (Product,)
     assert LawnGrass.__bases__ == (Product,)
+
+
+def test_abstract_contracts_and_mixin_are_in_actual_inheritance_chain():
+    """Проверяется фактическая иерархия, а не только наличие имен классов."""
+    assert inspect.isabstract(BaseProduct)
+    assert inspect.isabstract(BaseProductContainer)
+    assert Product.__bases__ == (CreationLogMixin, BaseProduct)
+    assert Category.__bases__ == Order.__bases__ == (BaseProductContainer,)
+    assert {"new_product", "price", "__str__", "__add__"} <= (
+        BaseProduct.__abstractmethods__
+    )
+    assert "super" in calls_in(CreationLogMixin.__init__)
+    assert "__repr__" in CreationLogMixin.__dict__

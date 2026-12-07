@@ -35,6 +35,7 @@ def test_price_is_private_and_readable():
 def test_price_setter_accepts_positive_values(new_price, capsys):
     """Любая положительная цена сохраняется без запроса подтверждения."""
     product = Product("Чехол", "Синий", 799.90, 10)
+    capsys.readouterr()  # Создание проверяется отдельно от изменения цены.
 
     product.price = new_price
 
@@ -46,6 +47,7 @@ def test_price_setter_accepts_positive_values(new_price, capsys):
 def test_price_setter_rejects_nonpositive_values(new_price, capsys):
     """Неверная цена не сохраняется и сопровождается точным сообщением."""
     product = Product("Чехол", "Синий", 799.90, 10)
+    capsys.readouterr()  # Создание проверяется отдельно от изменения цены.
 
     product.price = new_price
 

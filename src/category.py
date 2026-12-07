@@ -1,9 +1,10 @@
 """Категории товаров интернет-магазина."""
 
+from src.base_product_container import BaseProductContainer
 from src.product import Product
 
 
-class Category:
+class Category(BaseProductContainer):
     """Категория товаров с общими счетчиками."""
 
     category_count: int = 0
