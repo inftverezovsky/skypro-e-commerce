@@ -48,3 +48,31 @@ def test_abstract_contracts_and_mixin_are_in_actual_inheritance_chain():
     )
     assert "super" in calls_in(CreationLogMixin.__init__)
     assert "__repr__" in CreationLogMixin.__dict__
+
+
+def test_middle_price_catches_zero_division_explicitly():
+    """Пустая категория обрабатывается исключением, а не только if."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(Category.middle_price)))
+    handlers = [node for node in ast.walk(tree)
+                if isinstance(node, ast.ExceptHandler)]
+    assert any(isinstance(node.type, ast.Name)
+               and node.type.id == "ZeroDivisionError" for node in handlers)
+    assert any(isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div)
+               for node in ast.walk(tree))
+
+
+def test_addition_handlers_have_custom_error_else_and_finally():
+    """Дополнительная задача использует все требуемые ветви try."""
+    for method in (Category.add_product, Order.add_product):
+        tree = ast.parse(textwrap.dedent(inspect.getsource(method)))
+        blocks = [node for node in ast.walk(tree) if isinstance(node, ast.Try)]
+        assert any(block.orelse and block.finalbody for block in blocks)
+        assert any(isinstance(node, ast.Raise)
+                   and isinstance(node.exc, ast.Call)
+                   and isinstance(node.exc.func, ast.Name)
+                   and node.exc.func.id == "ZeroQuantityError"
+                   for node in ast.walk(tree))
+        assert any(isinstance(node, ast.ExceptHandler)
+                   and isinstance(node.type, ast.Name)
+                   and node.type.id == "ZeroQuantityError"
+                   for node in ast.walk(tree))

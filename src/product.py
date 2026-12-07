@@ -19,6 +19,10 @@ class Product(CreationLogMixin, BaseProduct):
         self, name: str, description: str, price: float, quantity: int
     ) -> None:
         """Создать товар по переданным параметрам."""
+        if quantity == 0:
+            raise ValueError(
+                "Товар с нулевым количеством не может быть добавлен"
+            )
         self.name = name
         self.description = description
         self.__price = price

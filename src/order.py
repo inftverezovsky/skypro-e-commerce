@@ -1,6 +1,7 @@
 """Заказ одной товарной позиции."""
 
 from src.base_product_container import BaseProductContainer
+from src.exceptions import ZeroQuantityError
 from src.product import Product
 
 
@@ -40,15 +41,24 @@ class Order(BaseProductContainer):
         return f"{self.__product}\n" if self.__product is not None else ""
 
     def add_product(self, product: object) -> None:
-        """Добавить ровно одну позицию без изменения складского остатка."""
-        if not isinstance(product, Product):
-            raise TypeError("В заказ можно добавить только продукт")
-        if self.__product is not None:
-            raise ValueError("В заказе может быть только один товар")
-        if self.quantity > product.quantity:
-            raise ValueError("Недостаточно товара на складе")
-        self.__product = product
-        self.__total_price = product.price * self.quantity
+        """Добавить одну позицию либо сообщить о нулевом остатке."""
+        try:
+            if not isinstance(product, Product):
+                raise TypeError("В заказ можно добавить только продукт")
+            if product.quantity == 0:
+                raise ZeroQuantityError()
+            if self.__product is not None:
+                raise ValueError("В заказе может быть только один товар")
+            if self.quantity > product.quantity:
+                raise ValueError("Недостаточно товара на складе")
+            self.__product = product
+            self.__total_price = product.price * self.quantity
+        except ZeroQuantityError as error:
+            print(error)
+        else:
+            print("Товар добавлен")
+        finally:
+            print("Обработка добавления товара завершена")
 
     def __str__(self) -> str:
         """Показать приобретенный товар, количество и сумму покупки."""

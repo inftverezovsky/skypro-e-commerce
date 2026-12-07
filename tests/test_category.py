@@ -108,10 +108,12 @@ def test_products_getter_uses_current_values(category, sample_products):
 def test_category_string_counts_stock(quantities, expected):
     """Строка категории считает только ее остатки, не товарные позиции."""
     products = [
-        Product(f"Товар {index}", "Описание", 80, quantity)
+        Product(f"Товар {index}", "Описание", 80, quantity or 1)
         for index, quantity in enumerate(quantities)
     ]
     category = Category("Техника", "Первая категория", products)
+    for product, quantity in zip(products, quantities):
+        product.quantity = quantity  # Остатки изменяются после добавления.
     Category("Другая", "Чужие товары", [Product("Чужой", "Описание", 1, 999)])
 
     assert str(category) == f"Техника, количество продуктов: {expected} шт."

@@ -60,7 +60,7 @@ def test_main_keeps_example_behavior():
     """Форматирование и импорты не меняют исполняемый код примера."""
     main_path = Path(__file__).parents[1] / "main.py"
     main_tree = ast.parse(main_path.read_text(encoding="utf-8"))
-    current = EXAMPLE.with_name("16.2_main.py.txt")
+    current = EXAMPLE.with_name("17.1_main.py.txt")
     example_tree = ast.parse(current.read_text(encoding="utf-8"))
 
     assert ast.dump(main_tree.body[-1]) == ast.dump(example_tree.body[0])
@@ -105,3 +105,26 @@ def test_exact_abstract_products_example(capsys):
     output = capsys.readouterr().out.splitlines()
     assert len([line for line in output if line.startswith("Product(")]) == 4
     assert output[-2:] == ["2", "4"]
+
+
+def test_exact_exceptions_example(capsys):
+    """Оригинал 17.1 получает ValueError и обе ожидаемые средние цены."""
+    example = EXAMPLE.with_name("17.1_main.py.txt")
+    assert hashlib.sha256(example.read_bytes()).hexdigest() == (
+        "3df8cb3e78543fa2afa498f1c981db1a4940d13d38fd17b67d35321858a4fce9"
+    )
+    namespace = runpy.run_path(
+        str(example), init_globals={"Product": Product, "Category": Category},
+        run_name="__main__",
+    )
+    assert "product_invalid" not in namespace
+    assert namespace["category1"].middle_price() == (
+        180000 + 210000 + 31000
+    ) / 3
+    assert namespace["category_empty"].middle_price() == 0
+    assert Category.product_count == 3
+    assert Category.category_count == 2
+    output = capsys.readouterr().out
+    assert "Возникла ошибка ValueError" in output
+    assert "Не возникла" not in output
+    assert output.splitlines()[-2:] == ["140333.33333333334", "0"]

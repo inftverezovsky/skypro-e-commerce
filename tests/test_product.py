@@ -14,6 +14,10 @@ from src.product import Product
 )
 def test_product_initialization(name, description, price, quantity):
     """Конструктор сохраняет все параметры, включая дробную цену."""
+    if quantity == 0:
+        with pytest.raises(ValueError, match="Товар с нулевым количеством"):
+            Product(name, description, price, quantity)
+        return
     product = Product(name, description, price, quantity)
 
     assert getattr(product, "name", None) == name
@@ -80,10 +84,11 @@ def test_new_product_from_dictionary():
 
 def test_new_product_creates_independent_instances():
     """Два вызова фабрики не возвращают один и тот же объект."""
-    data = {"name": "Кабель", "description": "USB", "price": 80, "quantity": 0}
+    data = {"name": "Кабель", "description": "USB", "price": 80, "quantity": 1}
 
     first = Product.new_product(data)
     second = Product.new_product(data)
+    first.quantity = second.quantity = 0  # Остаток исчерпан после создания.
     first.price = 100
 
     assert first is not second
@@ -108,7 +113,8 @@ def test_price_setter_returns_none():
 )
 def test_product_string(price, quantity, expected):
     """Строка товара содержит цену и остаток без перевода строки."""
-    product = Product("Кабель", "USB", price, quantity)
+    product = Product("Кабель", "USB", price, quantity or 1)
+    product.quantity = quantity
 
     assert str(product) == expected
 
@@ -127,8 +133,10 @@ def test_addition_returns_combined_stock_value(
     price_a, quantity_a, price_b, quantity_b, expected
 ):
     """Оператор складывает стоимости запасов, не меняя исходные товары."""
-    first = Product("Первый", "Описание", price_a, quantity_a)
-    second = Product("Второй", "Описание", price_b, quantity_b)
+    first = Product("Первый", "Описание", price_a, quantity_a or 1)
+    second = Product("Второй", "Описание", price_b, quantity_b or 1)
+    first.quantity = quantity_a
+    second.quantity = quantity_b
 
     assert first + second == pytest.approx(expected)
     assert second + first == pytest.approx(expected)
